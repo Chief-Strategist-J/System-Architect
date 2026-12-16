@@ -157,8 +157,29 @@ When implementing features, you MUST import and use these verified, production-g
 
 ---
 
-## 5. Mandatory Task Lifecycle
-Execute via the unified `task` command (resolving `$POLICY_ROOT` via Section 1.0):
+## 5. Mandatory Task Lifecycle & GitHub `protect-main` Pre-Push Gate
+Execute via the unified `task` command (resolving `$POLICY_ROOT` via Section 1.0) while strictly enforcing protected-branch rulesets (`protect-main` on `internal-developer-platform`, zero bypass on `main`):
+
+### 5.1 Branch, Signing & Hook Prerequisites (Enforced Before Commit & Push)
+- **Git Hooks Required:** Install and keep active `internal-developer-platform/scripts/git-hooks/` (`cd internal-developer-platform && bash scripts/git-hooks/install.sh`) so `pre-commit` and `pre-push` enforce these gates automatically.
+- **Protected `main` Branch:** NEVER commit directly to `main`, create/delete `main`, or force-push (`non_fast_forward` blocked) on protected repos. Pull latest `main` first (`git pull --ff-only`) and cut a branch (`feat/...`, `fix/...`, `docs/...`).
+- **Signed Commits Mandatory (`required_signatures`):** Every commit MUST have a verified cryptographic signature (`commit.gpgsign=true` + GitHub-registered SSH signing or GPG key). Reject unsigned commits locally before commit or push.
+
+### 5.2 Mandatory Pre-Push Verification (Must Pass Locally Before `git push`)
+Before pushing any branch or running `--phase finish` in `internal-developer-platform`:
+1. Confirm `HEAD` is not `main`/`master` and every commit in `origin/main..HEAD` is signed.
+2. Verify zero secrets, `.env` files, or private keys in diffs; keep container images digest-pinned (`sha256:...`).
+3. Run full static/security/test parity checks locally so **CodeQL** (`high_or_higher` security, `errors` alerts), **Code Quality** (`errors` severity), and CI workflows pass:
+   ```bash
+   go mod verify
+   bash scripts/check/check-all-contracts.sh
+   go vet ./...
+   go test -race -timeout 300s ./...
+   ```
+4. If `deploy/k8s/` changed, validate `kubectl kustomize` (`deploy/k8s/base/observability`, `deploy/k8s/base/apps`, `deploy/k8s/overlays/dev`).
+5. If `typescript-modules/` changed, run `(cd typescript-modules && npm ci && npm run typecheck && npm test)`.
+
+### 5.3 Start & Finish Task Flow
 1. **Start Phase**: Run the single setup command:
    ```bash
    python3 $POLICY_ROOT/policy-orchestrator/src/api/cli/main.py task \
@@ -170,13 +191,9 @@ Execute via the unified `task` command (resolving `$POLICY_ROOT` via Section 1.0
    ```
 2. **Verify Native Library & Use-Case Rules**: Check Section 4 for native library mandates and Section 6 for domain-specific rules before writing any domain logic; reject any attempt to hand-roll existing algorithms.
 3. **Zero-Comment & Strict Typecasting Verification**: Enforce 100% comment-free function bodies and strictly typed Result returns.
-4. **Finish Phase**: Run the single completion command:
-   ```bash
-   python3 $POLICY_ROOT/policy-orchestrator/src/api/cli/main.py task \
-     --phase finish \
-     --repo Chief-Strategist-J/internal-developer-platform \
-     --test-cmd "go test ./..."
-   ```
+4. **Finish Phase (PR & Protected-Branch Merge)**:
+   - Run pre-push verification and create a PR targeting `main` (`--test-cmd "bash scripts/check/check-all-contracts.sh && go vet ./... && go test -race -timeout 300s ./..."`).
+   - Do **not** force-merge or bypass `main` rules. Wait for **CodeQL**, **Code Quality**, CI workflows, conversation resolution, and required approvals (including extra approval for unattributed AI/Copilot PRs) before merging via allowed methods (`merge`/`squash`/`rebase`) and updating the parent submodule pointer.
 
 ---
 

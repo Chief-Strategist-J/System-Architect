@@ -1,3 +1,12 @@
+# Workspace Agent Mandates: Protected `main`, Signing & Pre-Push Verification
+
+All agents operating in this workspace (Claude, Gemini, Codex, Copilot) MUST enforce GitHub branch-protection rules before committing or pushing in any protected repository (including `internal-developer-platform` `protect-main` and any repo with rulesets on `main`):
+
+1. **Protected `main` Branch (Zero Bypass):** Never create, directly update, delete, or force-push `main`. Pull latest `main` first, cut a feature/fix branch (`feat/...`, `fix/...`, `docs/...`), and merge only via Pull Request.
+2. **Signed Commits Mandatory (`required_signatures`):** Configure `git config commit.gpgsign true` with a verified SSH signing key or GPG key registered on GitHub before committing. Reject unsigned commits locally.
+3. **Pre-Commit & Pre-Push Hooks Required:** Install submodule hooks (e.g. `cd internal-developer-platform && bash scripts/git-hooks/install.sh`) and run secret hygiene + repo verification (`go mod verify`, `bash scripts/check/check-all-contracts.sh`, `go vet ./...`, `go test -race -timeout 300s ./...`, and `kubectl kustomize` / `typescript-modules` tests when modified) **before** every push.
+4. **PR Merge Gates:** Never self-merge or bypass checks on protected `main`. Wait for **CodeQL** (`high_or_higher` security / `errors` alerts), **Code Quality** (`errors` severity), CI workflows, review thread resolution, and required approvals (including extra approval for unattributed AI/Copilot PRs).
+
 <!-- gortex:communities:start -->
 ## Community Skills
 
