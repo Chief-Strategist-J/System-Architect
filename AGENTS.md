@@ -50,7 +50,7 @@ Whenever the user says `"deploy agent"`, OR whenever you internally spawn, invok
 
 ## Contracts by task
 
-The contracts are the files in `llm-obs-policies/rules/contracts-by-task/`; edit the part that holds the rule. Run these gates before any change. A word such as "api" selects its TASK code; do not wait to be told which files apply.
+The contracts are the files in `llm-obs-policies/rules/contracts/contracts-by-task/`; edit the part that holds the rule. Run these gates before any change. A word such as "api" selects its TASK code; do not wait to be told which files apply.
 
 - **GATE-1 Match.** Compare the request with the triggers below. Take every TASK code that matches, and check its "also load when" condition. TASK-13 applies before you say work is done. If nothing matches, ask.
 - **GATE-2 Read.** Read the TASK-00 files and every file of each matched task (`api/001` means `api/001-*.md`, `api/*` means the whole folder), in full. A summary or search hit does not count.
