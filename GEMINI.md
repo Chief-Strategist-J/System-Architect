@@ -215,9 +215,7 @@ Before implementing or modifying code, you MUST look up your active feature cate
 ## Mandatory: no hardcoded values, no fake or in-memory adapters
 
 - Never write hardcoded strings, numbers, URLs, ports, limits or timeouts in code. Read them from config, constants files or the contracts, and ask the owner when a value has no source.
-- Never write in-memory, fake, stub or mock adapters or repositories in production code. Adapters talk to the real backing system (Postgres, NATS, Kubernetes, Docker, cloud APIs). If one already exists, delete it first. Test doubles live only in `_test.go` files.
-
-**Overrides the line above:** no fakes anywhere, tests included. Test doubles are not allowed in `_test.go` either.
+- Never write in-memory, fake, stub or mock adapters or repositories in production code. Adapters talk to the real backing system (Postgres, NATS, Kubernetes, Docker, cloud APIs). If one already exists, delete it first. No fakes anywhere, tests included: every test uses the real database, broker and APIs.
 - Contract order when rules conflict: integration, then data, then API, then domain. The harmonization contract settles any conflict between them.
 
 ## Trigger: `deploy agent`
@@ -229,4 +227,4 @@ Whenever the user says `"deploy agent"`, OR whenever you internally spawn, invok
 
 ## Contracts (mandatory)
 
-Before any change, read `AGENTS.md` in this folder and run the gates in its "Contracts by task" section.
+Before any change, read `AGENTS.md` in this folder and run the gates in its "Contracts by task" section using `llm-obs-policies/rules/contracts/contracts-by-task/TASKS.md` (and `build-api-endpoint.md` for `TASK-03` endpoints).

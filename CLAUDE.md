@@ -1,7 +1,5 @@
 @AGENTS.md
 
-@AGENTS.md
-
 ## Mandatory Pre-Commit & Pre-Push Rules (Protected `main`)
 
 `@AGENTS.md` rules above apply before every commit and push:
@@ -55,3 +53,7 @@ Whenever the user says `"deploy agent"`, OR whenever you internally spawn, invok
 1. **Mandatory Read Gate:** Read `llm-obs-policies/rules/contracts/agent-contract/v1.0-decomposition-contract/v1.0-decomposition-contract.md` and `v1.0-part-ix-multi-agent-delegation-and-handoff.md` before invoking any subagent or swarm worker.
 2. **Decompose First:** Break the task into explicit sub-problems with typed interfaces, dependency order, and verification criteria per `v1.0-part-iv-interfaces-between-sub-problems.md` and `v1.0-part-vi-solving-and-verifying-each-piece.md` before calling `invoke_subagent` or `swarm`.
 3. **Attest:** State the decomposition graph and handoff contracts before spawning agents.
+
+## Contracts (mandatory)
+
+Before any change, follow the "Contracts by task" gates in `AGENTS.md` using `llm-obs-policies/rules/contracts/contracts-by-task/TASKS.md` (and `build-api-endpoint.md` for `TASK-03` endpoints).
