@@ -3,6 +3,9 @@ name: llm-obs-policies
 description: Dynamically locate $POLICY_ROOT/rules and enforce the Core Quality Baseline and use-case-specific architectural, coding, security, and testing rules.
 ---
 
+> **The contract copies in this skill folder are out of date. Do not follow them.** Use `llm-obs-policies/rules/contracts-by-task/` and the gates in `AGENTS.md`.
+
+
 # LLM-Obs Policies & Engineering Rules
 
 Whenever you are designing, writing, modifying, or reviewing code in any repository:
